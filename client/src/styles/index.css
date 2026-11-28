@@ -1,0 +1,10 @@
+/* styles/index.css
+ * Root stylesheet. Imports design tokens (which pulls in Tailwind v4).
+ * Google Fonts are loaded here via @import so the browser fetches them once.
+ */
+
+/* Google Fonts – Sora (display), Inter (body), JetBrains Mono (data/labels) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Sora:wght@600;700&display=swap');
+
+/* Design tokens + Tailwind v4 */
+@import './tokens.css';

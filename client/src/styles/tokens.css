@@ -1,0 +1,72 @@
+/* styles/tokens.css
+ * Design tokens for ExposureGuard – from docs/07-DESIGN.md.
+ * All Tailwind utilities can reference these via var(--token-name).
+ * The @theme block maps them into Tailwind v4's theme system.
+ */
+
+@import "tailwindcss";
+
+@theme {
+  /* ── Colour palette ────────────────────────────────────────── */
+  --color-bg:        #07080C;
+  --color-bg-raised: #0D1017;
+  --color-bg-glass:  rgba(255 255 255 / 0.04);
+  --color-line:      rgba(255 255 255 / 0.09);
+  --color-text:      #E9EDF5;
+  --color-muted:     #8B94A7;
+  --color-signal:    #7CF5C8;   /* safe / primary accent (mint)  */
+  --color-signal-2:  #5CC8FF;   /* info / links (cyan)           */
+  --color-alert:     #FF6B6B;   /* exposed / danger              */
+  --color-warn:      #FFC857;   /* pending                       */
+  --color-ok:        #7CF5C8;   /* removed                       */
+
+  /* ── Border radius ─────────────────────────────────────────── */
+  --radius:    16px;
+  --radius-lg: 28px;
+
+  /* ── Easing ────────────────────────────────────────────────── */
+  --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ── Fonts (loaded from Google Fonts in index.css) ─────────── */
+  --font-display: 'Sora', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+/* ── Base styles ────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Gradients (used as utility classes in JSX) ─────────────── */
+.gradient-hero-glow {
+  background: radial-gradient(60% 50% at 50% 0%, rgba(92 200 255 / 0.18), transparent);
+}
+
+.gradient-accent-line {
+  background: linear-gradient(90deg, var(--color-signal), var(--color-signal-2));
+}
+
+/* ── Focus ring (accessibility) ─────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+/* ── Reduced motion: disable all transitions globally ───────── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

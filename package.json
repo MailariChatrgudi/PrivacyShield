@@ -1,0 +1,24 @@
+{
+  "name": "exposureguard-root",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ExposureGuard monorepo root – VTU 5th-semester mini project",
+  "scripts": {
+    "dev": "concurrently --names server,mock,client --prefix-colors cyan,yellow,magenta \"npm run dev --prefix server\" \"npm run dev --prefix mock-sources\" \"npm run dev --prefix client\"",
+    "db:migrate": "npm run db:migrate --prefix server",
+    "db:seed": "npm run db:seed --prefix server",
+    "verify:phase0": "npm run verify:phase0 --prefix server",
+    "verify:phase1": "npm run verify:phase1 --prefix server",
+    "verify:phase2": "npm run verify:phase2 --prefix server",
+    "verify:phase3": "npm run verify:phase3 --prefix server",
+    "verify:phase4": "npm run verify:phase4 --prefix server",
+    "verify:phase5": "npm run verify:phase5 --prefix server",
+    "verify:phase6": "npm run verify:phase6 --prefix server",
+    "verify:phase7": "npm run verify:phase7 --prefix server",
+    "verify:phase8": "npm run verify:phase8 --prefix server",
+    "verify:phase9": "npm run verify:phase9 --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

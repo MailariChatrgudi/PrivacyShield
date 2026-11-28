@@ -1,0 +1,37 @@
+{
+  "name": "exposureguard-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "node src/db/migrate.js",
+    "db:seed": "node src/db/seed.js",
+    "verify:phase0": "node scripts/verify/phase0.mjs",
+    "verify:phase1": "node scripts/verify/phase1.mjs",
+    "verify:phase2": "node scripts/verify/phase2.mjs",
+    "verify:phase3": "node scripts/verify/phase3.mjs",
+    "verify:phase4": "node scripts/verify/phase4.mjs",
+    "verify:phase5": "node scripts/verify/phase5.mjs",
+    "verify:phase6": "node scripts/verify/phase6.mjs",
+    "verify:phase7": "node scripts/verify/phase7.mjs",
+    "verify:phase8": "node scripts/verify/phase8.mjs",
+    "verify:phase9": "node scripts/verify/phase9.mjs"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bcrypt": "^5.1.1",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^6.9.16"
+  }
+}
