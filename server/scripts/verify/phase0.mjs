@@ -10,10 +10,14 @@
 //
 // The script uses the built-in Node fetch (Node 18+). No extra libraries needed.
 
+import { preflight } from './_preflight.mjs';
+
 const SERVER   = 'http://localhost:5000';
 const MOCK     = 'http://localhost:5001';
 const CLIENT   = 'http://localhost:5173';
 const API_BASE = `${SERVER}/api/v1`;
+
+await preflight({ checkDb: false, serverUrl: SERVER, mockUrl: MOCK, clientUrl: CLIENT });
 
 let passed = 0;
 let failed = 0;

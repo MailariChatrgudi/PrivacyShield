@@ -50,6 +50,12 @@ export const env = {
   encKey: process.env.ENC_KEY,
 
   mockSourcesUrl: process.env.MOCK_SOURCES_URL || 'http://localhost:5001',
+  partnerWebhookSecret:
+    process.env.PARTNER_WEBHOOK_SECRET || 'dev_partner_webhook_secret_exposureguard',
+  partnerNotifySources: (process.env.PARTNER_NOTIFY_SOURCES || 'loan-leads')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   xonBaseUrl: process.env.XON_BASE_URL || 'https://api.xposedornot.com/v1',
   xonCacheHours: parseInt(process.env.XON_CACHE_HOURS || '24', 10),
 

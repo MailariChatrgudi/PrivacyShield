@@ -4,6 +4,7 @@
 
 import { Outlet, NavLink, Link } from 'react-router-dom';
 import { APP_NAME } from '../../lib/config.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { Shield } from 'lucide-react';
 
 export default function AppShell() {
@@ -20,6 +21,7 @@ export default function AppShell() {
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 function SiteNav() {
+  const { user } = useAuth();
   const linkClass = ({ isActive }) =>
     `text-sm transition-colors duration-200 ${
       isActive
@@ -54,14 +56,14 @@ function SiteNav() {
         {/* CTA */}
         <div className="ml-auto">
           <Link
-            to="/app/login"
+            to={user ? '/app' : '/app/login'}
             className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200"
             style={{
               background: 'var(--color-signal)',
               color: '#07080C',
             }}
           >
-            Start free scan
+            {user ? 'Dashboard' : 'Start free scan'}
           </Link>
         </div>
       </nav>

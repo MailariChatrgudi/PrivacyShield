@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "city-directory",
+    "name": "CityDirectory",
+    "tagline": "India's local business & resident phonebook",
+    "category": "Local Directory",
+    "accent": "#5CC8FF",
+    "contactEmail": "removal@citydirectory.test"
+  },
+  {
+    "slug": "job-board",
+    "name": "JobBoardIndia",
+    "tagline": "Public candidate resume & recruiter contact index",
+    "category": "Careers & Resumes",
+    "accent": "#7CF5C8",
+    "contactEmail": "privacy@jobboard.test"
+  },
+  {
+    "slug": "loan-leads",
+    "name": "LoanLeadsHub",
+    "tagline": "Pre-qualified personal loan & credit lead portal",
+    "category": "Finance Leads",
+    "accent": "#FFC857",
+    "contactEmail": "optout@loanleads.test"
+  },
+  {
+    "slug": "property-list",
+    "name": "PropertyListings",
+    "tagline": "Owner & broker property contact listings",
+    "category": "Real Estate",
+    "accent": "#A78BFA",
+    "contactEmail": "grievance@propertylist.test"
+  },
+  {
+    "slug": "alumni-book",
+    "name": "AlumniBook",
+    "tagline": "College & batchmate public contact yearbook",
+    "category": "Alumni Index",
+    "accent": "#38BDF8",
+    "contactEmail": "support@alumnibook.test"
+  },
+  {
+    "slug": "classifieds",
+    "name": "ClassifiedsMart",
+    "tagline": "Buy & sell local classifieds contact board",
+    "category": "Classifieds",
+    "accent": "#FB7185",
+    "contactEmail": "help@classifieds.test"
+  },
+  {
+    "slug": "contact-pages",
+    "name": "ContactPagesPlus",
+    "tagline": "Unmoderated public phone mirror (no removal desk)",
+    "category": "Public Mirror",
+    "accent": "#94A3B8",
+    "contactEmail": null
+  },
+  {
+    "slug": "old-archive",
+    "name": "OldArchive",
+    "tagline": "Read-only historical web snapshot (unmaintained)",
+    "category": "Web Archive",
+    "accent": "#64748B",
+    "contactEmail": null
+  },
+  {
+    "slug": "courier-track",
+    "name": "CourierTrack",
+    "tagline": "Parcel & delivery tracking contact directory",
+    "category": "Courier & Logistics",
+    "accent": "#38BDF8",
+    "contactEmail": "support@couriertrack.test"
+  }
+]

@@ -1,24 +1,39 @@
 // routes/index.js
 // Master router: mounts all sub-routers and defines the health endpoint.
-// In later phases, additional routers are imported and mounted here.
 
 import { Router } from 'express';
 import { success } from '../utils/response.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../middleware/error.js';
+import { pingDb } from '../config/db.js';
+import authRoutes from './auth.routes.js';
+import consentRoutes from './consent.routes.js';
+import identifierRoutes from './identifier.routes.js';
+import scanRoutes from './scan.routes.js';
+import removalRoutes from './removal.routes.js';
+import adminRoutes from './admin.routes.js';
+import dashboardRoutes from './dashboard.routes.js';
+import webhookRoutes from './webhook.routes.js';
 
 const router = Router();
 
 // ── Health ────────────────────────────────────────────────────────────────────
-// GET /api/v1/health
-// Returns the envelope with status "ok".
-// db is false until Phase 1 wires up the MySQL pool.
-router.get('/health', (_req, res) => {
-  success(res, { status: 'ok', db: false });
-});
+router.get('/health', asyncHandler(async (_req, res) => {
+  const db = await pingDb();
+  success(res, { status: 'ok', db });
+}));
+
+// ── Feature routers ───────────────────────────────────────────────────────────
+router.use('/auth', authRoutes);
+router.use('/consent', consentRoutes);
+router.use('/identifiers', identifierRoutes);
+router.use('/scans', scanRoutes);
+router.use('/removal-requests', removalRoutes);
+router.use('/dashboard', dashboardRoutes);
+router.use('/admin', adminRoutes);
+router.use('/webhooks', webhookRoutes);
 
 // ── 404 fallback ──────────────────────────────────────────────────────────────
-// Any /api/v1/... route that doesn't match above throws NOT_FOUND.
-// Express catches it via the error handler.
 router.use((_req, _res, next) => {
   next(new AppError('NOT_FOUND', 'Route not found.', 404));
 });

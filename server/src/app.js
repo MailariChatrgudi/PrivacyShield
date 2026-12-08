@@ -20,8 +20,14 @@ app.use(helmet());
 // ── CORS: allow requests only from the React client origin
 app.use(cors({ origin: env.clientOrigin, credentials: true }));
 
-// ── Request body parsing
-app.use(express.json());
+// ── Request body parsing (preserve rawBody for webhook HMAC verification)
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf.toString('utf8');
+    },
+  })
+);
 app.use(express.urlencoded({ extended: false }));
 
 // ── HTTP request logging (skipped in test mode to keep output clean)

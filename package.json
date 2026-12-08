@@ -14,6 +14,7 @@
     "verify:phase4": "npm run verify:phase4 --prefix server",
     "verify:phase5": "npm run verify:phase5 --prefix server",
     "verify:phase6": "npm run verify:phase6 --prefix server",
+    "verify:phase6b": "npm run verify:phase6b --prefix server",
     "verify:phase7": "npm run verify:phase7 --prefix server",
     "verify:phase8": "npm run verify:phase8 --prefix server",
     "verify:phase9": "npm run verify:phase9 --prefix server"
