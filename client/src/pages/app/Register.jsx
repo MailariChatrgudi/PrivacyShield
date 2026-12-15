@@ -56,13 +56,13 @@ export default function Register() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-6 py-12"
-      style={{ background: 'var(--color-bg)' }}
+      className="app-light min-h-dvh flex items-center justify-center px-4 sm:px-6 py-12"
+      style={{ background: 'var(--bg)' }}
     >
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <Shield size={22} color="var(--color-signal)" />
-          <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
+          <Shield size={22} color="var(--primary)" />
+          <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}>
             {APP_NAME}
           </span>
         </Link>
@@ -70,13 +70,17 @@ export default function Register() {
         <Card>
           <p
             className="text-xs uppercase tracking-widest mb-2"
-            style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-signal)' }}
+            style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}
           >
             Step 1 · Create account
           </p>
           <h1
-            className="text-2xl font-bold mb-6"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
+            className="font-bold mb-6"
+            style={{
+              fontFamily: 'var(--font-display)',
+              color: 'var(--text)',
+              fontSize: 'clamp(1.5rem, 4vw, 2rem)',
+            }}
           >
             Register
           </h1>
@@ -86,9 +90,9 @@ export default function Register() {
               role="alert"
               className="mb-4 p-3 rounded-xl text-sm border"
               style={{
-                borderColor: 'var(--color-alert)',
-                color: 'var(--color-alert)',
-                background: 'rgba(255 107 107 / 0.08)',
+                borderColor: 'var(--danger)',
+                color: 'var(--danger)',
+                background: 'var(--danger-soft)',
               }}
             >
               {formError}

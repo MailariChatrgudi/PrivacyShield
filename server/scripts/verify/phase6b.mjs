@@ -10,6 +10,7 @@
 //   4. Client       – npm run dev --prefix client       (:5173, for regression)
 
 import crypto from 'crypto';
+import fs from 'fs';
 import * as cheerio from 'cheerio';
 import { execFileSync, spawn } from 'child_process';
 import path from 'path';
@@ -19,6 +20,7 @@ import { pool, query } from '../../src/config/db.js';
 import { preflight } from './_preflight.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PEOPLE_JSON_PATH = path.resolve(__dirname, '../../../mock-sources/src/people.json');
 const API_BASE = `http://localhost:${env.port}/api/v1`;
 const MOCK_BASE = env.mockSourcesUrl;
 
@@ -227,7 +229,13 @@ try {
       throw new Error('CityDirectory should remain unaffected when loan-leads approves');
     }
 
-    pass('Approve deleted loan-leads listing, triggered webhook -> removed, and isolated other sites');
+    const peopleAfterApprove = JSON.parse(fs.readFileSync(PEOPLE_JSON_PATH, 'utf8'));
+    const demoAAfterApprove = peopleAfterApprove.find((p) => p.phone === '9000000001');
+    if (!demoAAfterApprove || demoAAfterApprove.sites.includes('loan-leads')) {
+      throw new Error('Expected people.json on disk to remove loan-leads after approval');
+    }
+
+    pass('Approve deleted loan-leads listing (incl. people.json), triggered webhook -> removed, and isolated other sites');
   });
 
   // ── Check 4: Reset restores loan-leads + Reject sets not_removable + idempotency + 404
@@ -236,6 +244,12 @@ try {
     const resetBody = await resetRes.json();
     if (resetRes.status !== 200 || resetBody.inboxCount !== 0) {
       throw new Error(`Reset failed: ${JSON.stringify(resetBody)}`);
+    }
+
+    const peopleAfterReset = JSON.parse(fs.readFileSync(PEOPLE_JSON_PATH, 'utf8'));
+    const demoAAfterReset = peopleAfterReset.find((p) => p.phone === '9000000001');
+    if (!demoAAfterReset || !demoAAfterReset.sites.includes('loan-leads')) {
+      throw new Error('Expected people.json on disk to restore loan-leads after reset');
     }
 
     const restoredHtml = await (await fetch(`${MOCK_BASE}/site/loan-leads/directory?phone=9000000001`)).text();

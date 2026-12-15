@@ -217,47 +217,47 @@ export default function Scan() {
             </Card>
           )}
 
-          {/* Partial scan warning banner */}
-          {scan.status === 'partial' && (
-            <div
-              role="status"
-              className="mb-6 p-4 rounded-xl border flex items-start gap-3 text-sm"
-              style={{
-                borderColor: 'var(--color-warn)',
-                background: 'rgba(255 200 87 / 0.08)',
-                color: 'var(--color-warn)',
-              }}
-            >
-              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-              <div>
-                <p className="font-medium">Partial scan completed</p>
-                <p className="text-xs mt-1" style={{ color: 'var(--color-text)' }}>
-                  {scan.errorMessage || 'Some sources did not respond in time.'}
-                </p>
-              </div>
-            </div>
-          )}
+      {/* Partial scan warning banner */}
+      {scan.status === 'partial' && (
+        <div
+          role="status"
+          className="mb-6 p-4 rounded-xl border flex items-start gap-3 text-sm"
+          style={{
+            borderColor: 'var(--warning)',
+            background: 'var(--warning-soft)',
+            color: 'var(--warning)',
+          }}
+        >
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-medium">Partial scan completed</p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text)' }}>
+              {scan.errorMessage || 'Some sources did not respond in time.'}
+            </p>
+          </div>
+        </div>
+      )}
 
-          {/* Failed scan banner */}
-          {scan.status === 'failed' && (
-            <div
-              role="alert"
-              className="mb-6 p-4 rounded-xl border flex items-start gap-3 text-sm"
-              style={{
-                borderColor: 'var(--color-alert)',
-                background: 'rgba(255 107 107 / 0.08)',
-                color: 'var(--color-alert)',
-              }}
-            >
-              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-              <div>
-                <p className="font-medium">Scan failed</p>
-                <p className="text-xs mt-1" style={{ color: 'var(--color-text)' }}>
-                  {scan.errorMessage || 'Sources did not respond. Please try again.'}
-                </p>
-              </div>
-            </div>
-          )}
+      {/* Failed scan banner */}
+      {scan.status === 'failed' && (
+        <div
+          role="alert"
+          className="mb-6 p-4 rounded-xl border flex items-start gap-3 text-sm"
+          style={{
+            borderColor: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
+          }}
+        >
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-medium">Scan failed</p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text)' }}>
+              {scan.errorMessage || 'Sources did not respond. Please try again.'}
+            </p>
+          </div>
+        </div>
+      )}
 
           {/* Empty state */}
           {scan.status !== 'running' && scan.status !== 'failed' && scan.findings.length === 0 && (
@@ -317,8 +317,8 @@ export default function Scan() {
                             alreadyRequested ? '' : 'cursor-pointer'
                           }`}
                           style={{
-                            background: 'var(--color-bg)',
-                            borderColor: isChecked ? 'var(--color-signal)' : 'var(--color-line)',
+                            background: isChecked ? 'var(--primary-soft)' : 'var(--surface-2)',
+                            borderColor: isChecked ? 'var(--primary)' : 'var(--line)',
                           }}
                         >
                           <div className="flex items-center gap-3">
@@ -328,7 +328,7 @@ export default function Scan() {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => toggleFinding(finding.id)}
-                                className="h-4 w-4 accent-[var(--color-signal)] cursor-pointer"
+                                className="h-5 w-5 accent-[var(--primary)] cursor-pointer shrink-0"
                               />
                             )}
                             <div>
@@ -365,16 +365,17 @@ export default function Scan() {
           {/* Sticky authorise bar */}
           {selectedIds.length > 0 && (
             <div
-              className="fixed bottom-4 left-4 right-4 md:left-72 z-40 max-w-4xl mx-auto p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xl"
+              className="fixed bottom-20 md:bottom-5 left-3 right-3 md:left-24 lg:left-64 z-40 max-w-4xl mx-auto p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               style={{
-                background: 'var(--color-bg-raised)',
-                borderColor: 'var(--color-signal)',
+                background: 'var(--surface)',
+                borderColor: 'var(--primary)',
+                boxShadow: 'var(--shadow-md)',
               }}
             >
-              <p className="text-sm" style={{ color: 'var(--color-text)' }}>
+              <p className="text-sm" style={{ color: 'var(--text)' }}>
                 <strong>{selectedIds.length}</strong> finding(s) selected ({selectedRemovableCount} with removal email)
               </p>
-              <Button onClick={() => setConfirmOpen(true)}>
+              <Button variant="success" onClick={() => setConfirmOpen(true)}>
                 <Send size={15} />
                 Authorise removal ({selectedIds.length})
               </Button>
@@ -387,13 +388,13 @@ export default function Scan() {
             onClose={() => !submitting && setConfirmOpen(false)}
             title="Confirm removal request"
           >
-            <p className="text-sm mb-4" style={{ color: 'var(--color-muted)' }}>
-              This will email <strong style={{ color: 'var(--color-text)' }}>{selectedRemovableCount}</strong>{' '}
+            <p className="text-sm mb-4" style={{ color: 'var(--text-muted)' }}>
+              This will email <strong style={{ color: 'var(--text)' }}>{selectedRemovableCount}</strong>{' '}
               organisation(s) on your behalf with a formal erasure request.
               {selectedIds.length > selectedRemovableCount &&
                 ` (${selectedIds.length - selectedRemovableCount} selected source without a contact email will be recorded as Not removable.)`}
             </p>
-            <p className="text-xs mb-5" style={{ color: 'var(--color-muted)' }}>
+            <p className="text-xs mb-5" style={{ color: 'var(--text-muted)' }}>
               ExposureGuard sends and tracks requests — it cannot delete data held by third-party organisations directly.
             </p>
 
@@ -402,9 +403,9 @@ export default function Scan() {
                 role="alert"
                 className="mb-4 p-3 rounded-xl border text-xs"
                 style={{
-                  borderColor: 'var(--color-alert)',
-                  color: 'var(--color-alert)',
-                  background: 'rgba(255 107 107 / 0.08)',
+                  borderColor: 'var(--danger)',
+                  color: 'var(--danger)',
+                  background: 'var(--danger-soft)',
                 }}
               >
                 {submitError}
@@ -415,7 +416,7 @@ export default function Scan() {
               <Button variant="ghost" disabled={submitting} onClick={() => setConfirmOpen(false)}>
                 Cancel
               </Button>
-              <Button disabled={submitting} onClick={handleAuthorise}>
+              <Button variant="success" disabled={submitting} onClick={handleAuthorise}>
                 {submitting ? 'Sending requests...' : 'Confirm & Send'}
               </Button>
             </div>

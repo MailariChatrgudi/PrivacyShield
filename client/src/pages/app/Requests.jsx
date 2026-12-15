@@ -70,29 +70,33 @@ export default function Requests() {
     <AppLayout>
       <p
         className="text-xs uppercase tracking-widest mb-2"
-        style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-signal)' }}
+        style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}
       >
         Step 3 · Track Requests
       </p>
       <h1
-        className="text-3xl font-bold mb-6"
-        style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
+        className="font-bold mb-6"
+        style={{
+          fontFamily: 'var(--font-display)',
+          color: 'var(--text)',
+          fontSize: 'clamp(1.5rem, 4vw, 2.25rem)',
+        }}
       >
         Removal Requests
       </h1>
 
-      {/* Filter pills */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      {/* Filter pills (scrollable on narrow mobile) */}
+      <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {FILTERS.map((f) => (
           <button
             key={f.key || 'all'}
             type="button"
             onClick={() => setStatus(f.key)}
-            className="px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-full text-xs font-medium cursor-pointer transition-colors shrink-0"
             style={{
-              background: status === f.key ? 'var(--color-signal)' : 'var(--color-bg-raised)',
-              color: status === f.key ? '#07080C' : 'var(--color-muted)',
-              border: '1px solid var(--color-line)',
+              background: status === f.key ? 'var(--primary)' : 'var(--surface)',
+              color: status === f.key ? '#FFFFFF' : 'var(--text-muted)',
+              border: `1px solid ${status === f.key ? 'var(--primary)' : 'var(--line)'}`,
             }}
           >
             {f.label}
@@ -142,59 +146,58 @@ export default function Requests() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span
-                      className="text-xs px-2 py-0.5 rounded border"
+                      className="text-xs px-2 py-0.5 rounded border font-medium"
                       style={{
-                        borderColor: 'var(--color-line)',
-                        color: 'var(--color-signal-2)',
+                        borderColor: 'var(--line)',
+                        background: 'var(--primary-soft)',
+                        color: 'var(--primary)',
                         fontFamily: 'var(--font-mono)',
                       }}
                     >
                       ER-{req.id}
                     </span>
-                    <span className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+                    <span className="text-base font-semibold" style={{ color: 'var(--text)' }}>
                       {req.source}
                     </span>
                     <Badge variant={badge.variant}>{badge.label}</Badge>
                     {req.status === 'pending' && isPartner && (
                       <span
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full border"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium"
                         style={{
-                          borderColor: 'rgba(92,200,255,0.35)',
-                          background: 'rgba(92,200,255,0.10)',
-                          color: 'var(--color-signal-2)',
-                          fontFamily: 'var(--font-mono)',
+                          background: 'var(--warning-soft)',
+                          color: 'var(--warning)',
                         }}
                       >
-                        <Clock size={11} />
+                        <Clock size={12} aria-hidden="true" />
                         Awaiting partner response
                       </span>
                     )}
                   </div>
 
-                  <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                     {req.title} ·{' '}
-                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-text)' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>
                       {req.maskedSnippet}
                     </span>
                   </p>
 
                   {req.emailSentAt ? (
-                    <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: 'var(--color-muted)' }}>
+                    <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                       <Mail size={12} />
                       Request sent {new Date(req.emailSentAt).toLocaleString()}
                     </p>
                   ) : req.status === 'pending' && isPartner ? (
-                    <p className="text-xs mt-1" style={{ color: 'var(--color-signal-2)' }}>
-                      Partner notification delivered to LoanLeadsHub console (no email required)
+                    <p className="text-xs mt-1" style={{ color: 'var(--primary)' }}>
+                      Partner notification delivered to {req.source} console (no email required)
                     </p>
                   ) : req.status === 'pending' ? (
-                    <p className="text-xs mt-1" style={{ color: 'var(--color-warn)' }}>
+                    <p className="text-xs mt-1" style={{ color: 'var(--warning)' }}>
                       Email delivery pending (not yet sent)
                     </p>
                   ) : null}
 
                   {req.adminNote && (
-                    <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
                       Note: {req.adminNote}
                     </p>
                   )}
@@ -205,8 +208,8 @@ export default function Requests() {
                     href={req.emailPreviewUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-medium shrink-0 hover:border-[var(--color-signal-2)]"
-                    style={{ borderColor: 'var(--color-line)', color: 'var(--color-signal-2)' }}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full border text-xs font-medium shrink-0 hover:bg-[var(--surface-2)]"
+                    style={{ borderColor: 'var(--line)', color: 'var(--primary)', background: 'var(--surface)' }}
                   >
                     Email preview <ExternalLink size={13} />
                   </a>

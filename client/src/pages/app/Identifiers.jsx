@@ -100,13 +100,17 @@ export default function Identifiers() {
     <AppLayout>
       <p
         className="text-xs uppercase tracking-widest mb-2"
-        style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-signal)' }}
+        style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}
       >
         Step 2 · Monitor &amp; Verify
       </p>
       <h1
-        className="text-3xl font-bold mb-6"
-        style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
+        className="font-bold mb-6"
+        style={{
+          fontFamily: 'var(--font-display)',
+          color: 'var(--text)',
+          fontSize: 'clamp(1.5rem, 4vw, 2.25rem)',
+        }}
       >
         Monitored Identifiers
       </h1>
@@ -120,11 +124,11 @@ export default function Identifiers() {
               setType('email');
               setFormError('');
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors"
             style={{
-              background: type === 'email' ? 'var(--color-signal)' : 'var(--color-bg)',
-              color: type === 'email' ? '#07080C' : 'var(--color-muted)',
-              border: '1px solid var(--color-line)',
+              background: type === 'email' ? 'var(--primary)' : 'var(--surface-2)',
+              color: type === 'email' ? '#FFFFFF' : 'var(--text-muted)',
+              border: `1px solid ${type === 'email' ? 'var(--primary)' : 'var(--line)'}`,
             }}
           >
             <Mail size={15} /> Email address
@@ -135,11 +139,11 @@ export default function Identifiers() {
               setType('phone');
               setFormError('');
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors"
             style={{
-              background: type === 'phone' ? 'var(--color-signal)' : 'var(--color-bg)',
-              color: type === 'phone' ? '#07080C' : 'var(--color-muted)',
-              border: '1px solid var(--color-line)',
+              background: type === 'phone' ? 'var(--primary)' : 'var(--surface-2)',
+              color: type === 'phone' ? '#FFFFFF' : 'var(--text-muted)',
+              border: `1px solid ${type === 'phone' ? 'var(--primary)' : 'var(--line)'}`,
             }}
           >
             <Smartphone size={15} /> Phone number
@@ -175,9 +179,9 @@ export default function Identifiers() {
           role="alert"
           className="mb-6 p-4 rounded-xl border text-sm"
           style={{
-            borderColor: 'var(--color-alert)',
-            background: 'rgba(255 107 107 / 0.08)',
-            color: 'var(--color-alert)',
+            borderColor: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
           }}
         >
           {scanError}
@@ -221,36 +225,39 @@ export default function Identifiers() {
         <div className="space-y-3">
           {items.map((item) => (
             <Card key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
                 <div
-                  className="p-2.5 rounded-xl border"
-                  style={{ background: 'var(--color-bg)', borderColor: 'var(--color-line)' }}
+                  className="p-2.5 rounded-xl border shrink-0"
+                  style={{
+                    background: 'var(--primary-soft)',
+                    borderColor: 'var(--line)',
+                  }}
                 >
                   {item.type === 'phone' ? (
-                    <Smartphone size={18} color="var(--color-signal-2)" />
+                    <Smartphone size={18} color="var(--primary)" />
                   ) : (
-                    <Mail size={18} color="var(--color-signal)" />
+                    <Mail size={18} color="var(--primary)" />
                   )}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p
-                    className="font-medium text-base"
-                    style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-text)' }}
+                    className="font-medium text-base truncate"
+                    style={{ fontFamily: 'var(--font-mono)', color: 'var(--text)' }}
                   >
                     {item.maskedValue}
                   </p>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-1 flex items-center gap-2 flex-wrap">
                     <Badge variant={item.isVerified ? 'verified' : 'unverified'}>
                       {item.isVerified ? 'Verified' : 'Needs OTP'}
                     </Badge>
-                    <span className="text-xs uppercase" style={{ color: 'var(--color-muted)', fontFamily: 'var(--font-mono)' }}>
+                    <span className="text-xs uppercase" style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                       {item.type}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {!item.isVerified && item.type === 'phone' && (
                   <Button variant="ghost" onClick={() => setOtpTarget(item)}>
                     <ShieldCheck size={15} /> Verify OTP
@@ -275,8 +282,12 @@ export default function Identifiers() {
                   type="button"
                   onClick={() => handleDelete(item.id)}
                   aria-label={`Delete ${item.maskedValue}`}
-                  className="p-2.5 rounded-full border cursor-pointer hover:text-[var(--color-alert)]"
-                  style={{ borderColor: 'var(--color-line)', color: 'var(--color-muted)' }}
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border cursor-pointer transition-colors hover:opacity-80"
+                  style={{
+                    borderColor: 'var(--danger)',
+                    color: 'var(--danger)',
+                    background: 'var(--surface)',
+                  }}
                 >
                   <Trash2 size={15} />
                 </button>

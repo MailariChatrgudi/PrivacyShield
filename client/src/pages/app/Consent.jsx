@@ -55,17 +55,17 @@ export default function Consent() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-6 py-12"
-      style={{ background: 'var(--color-bg)' }}
+      className="app-light min-h-dvh flex items-center justify-center px-4 sm:px-6 py-12"
+      style={{ background: 'var(--bg)' }}
     >
       <div className="w-full max-w-2xl">
         <Card>
           <div className="flex items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={22} color="var(--color-signal)" />
+              <ShieldCheck size={22} color="var(--primary)" />
               <span
                 className="text-xs uppercase tracking-widest"
-                style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-signal)' }}
+                style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}
               >
                 Privacy Consent {consent?.version ? `· v${consent.version}` : ''}
               </span>
@@ -76,22 +76,26 @@ export default function Consent() {
                 logout();
                 navigate('/app/login');
               }}
-              className="text-xs underline cursor-pointer"
-              style={{ color: 'var(--color-muted)' }}
+              className="text-xs underline cursor-pointer min-h-[44px] px-2"
+              style={{ color: 'var(--text-muted)' }}
             >
               Sign out
             </button>
           </div>
 
           <h1
-            className="text-2xl font-bold mb-4"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
+            className="font-bold mb-4"
+            style={{
+              fontFamily: 'var(--font-display)',
+              color: 'var(--text)',
+              fontSize: 'clamp(1.5rem, 4vw, 2rem)',
+            }}
           >
             Consent before scanning
           </h1>
 
           {loading && (
-            <p className="text-sm py-8" style={{ color: 'var(--color-muted)' }}>
+            <p className="text-sm py-8" style={{ color: 'var(--text-muted)' }}>
               Loading consent statement...
             </p>
           )}
@@ -101,9 +105,9 @@ export default function Consent() {
               role="alert"
               className="mb-4 p-3 rounded-xl text-sm border"
               style={{
-                borderColor: 'var(--color-alert)',
-                color: 'var(--color-alert)',
-                background: 'rgba(255 107 107 / 0.08)',
+                borderColor: 'var(--danger)',
+                color: 'var(--danger)',
+                background: 'var(--danger-soft)',
               }}
             >
               {error}
@@ -115,9 +119,9 @@ export default function Consent() {
               <div
                 className="p-4 rounded-xl border text-sm whitespace-pre-line mb-6"
                 style={{
-                  background: 'var(--color-bg)',
-                  borderColor: 'var(--color-line)',
-                  color: 'var(--color-text)',
+                  background: 'var(--surface-2)',
+                  borderColor: 'var(--line)',
+                  color: 'var(--text)',
                 }}
               >
                 {consent.statement}
@@ -125,7 +129,7 @@ export default function Consent() {
 
               {consent.accepted ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--color-ok)' }}>
+                  <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--success)' }}>
                     <CheckCircle2 size={18} />
                     <span>
                       Accepted on {new Date(consent.agreedAt).toLocaleString()}
@@ -139,15 +143,15 @@ export default function Consent() {
                 <form onSubmit={handleAccept} className="space-y-5">
                   <label
                     htmlFor="consent-agree"
-                    className="flex items-start gap-3 cursor-pointer text-sm"
-                    style={{ color: 'var(--color-text)' }}
+                    className="flex items-start gap-3 cursor-pointer text-sm min-h-[44px]"
+                    style={{ color: 'var(--text)' }}
                   >
                     <input
                       id="consent-agree"
                       type="checkbox"
                       checked={checked}
                       onChange={(e) => setChecked(e.target.checked)}
-                      className="mt-1 h-4 w-4 accent-[var(--color-signal)] cursor-pointer"
+                      className="mt-1 h-4 w-4 accent-[var(--primary)] cursor-pointer shrink-0"
                     />
                     <span>
                       I have read and understood the privacy statement above and authorise

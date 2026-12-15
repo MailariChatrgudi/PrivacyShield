@@ -105,9 +105,9 @@ export default function OtpModal({ open, identifier, onClose, onVerified }) {
         <div
           className="mb-4 p-3 rounded-xl border text-xs"
           style={{
-            borderColor: 'var(--color-signal-2)',
-            background: 'rgba(92 200 255 / 0.08)',
-            color: 'var(--color-signal-2)',
+            borderColor: 'var(--primary)',
+            background: 'var(--primary-soft)',
+            color: 'var(--primary)',
             fontFamily: 'var(--font-mono)',
           }}
         >
@@ -120,9 +120,9 @@ export default function OtpModal({ open, identifier, onClose, onVerified }) {
           role="alert"
           className="mb-4 p-3 rounded-xl border text-sm"
           style={{
-            borderColor: 'var(--color-alert)',
-            background: 'rgba(255 107 107 / 0.08)',
-            color: 'var(--color-alert)',
+            borderColor: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
           }}
         >
           {error}
@@ -130,7 +130,7 @@ export default function OtpModal({ open, identifier, onClose, onVerified }) {
       )}
 
       <form onSubmit={handleVerify} className="space-y-5">
-        <div className="flex justify-between gap-2" role="group" aria-label="6-digit OTP">
+        <div className="flex justify-between gap-1.5 sm:gap-2" role="group" aria-label="6-digit OTP">
           {digits.map((digit, i) => (
             <input
               key={i}
@@ -144,9 +144,9 @@ export default function OtpModal({ open, identifier, onClose, onVerified }) {
               value={digit}
               onChange={(e) => handleChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
-              className="w-11 h-12 text-center text-lg font-bold rounded-xl border outline-none"
+              className="w-11 h-12 sm:w-12 sm:h-14 text-center text-lg font-bold rounded-xl border"
               style={{
-                background: 'var(--color-bg)',
+                background: 'var(--surface-2)',
                 borderColor: 'var(--color-line)',
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-mono)',
@@ -160,13 +160,13 @@ export default function OtpModal({ open, identifier, onClose, onVerified }) {
             type="button"
             disabled={sending}
             onClick={() => requestOtp(identifier.id)}
-            className="text-xs underline cursor-pointer disabled:opacity-50"
-            style={{ color: 'var(--color-signal-2)' }}
+            className="text-xs underline cursor-pointer min-h-[44px] px-1 disabled:opacity-50"
+            style={{ color: 'var(--primary)' }}
           >
             {sending ? 'Sending...' : 'Resend OTP'}
           </button>
 
-          <Button type="submit" disabled={verifying || sending}>
+          <Button type="submit" variant="success" disabled={verifying || sending}>
             {verifying ? 'Verifying...' : 'Verify OTP'}
           </Button>
         </div>

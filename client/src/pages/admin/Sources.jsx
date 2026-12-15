@@ -85,11 +85,13 @@ export default function AdminSources() {
 
       {notice && (
         <div
+          role="status"
+          aria-live="polite"
           className="mb-4 p-3 rounded-xl border text-sm"
           style={{
-            borderColor: 'var(--color-signal)',
-            background: 'rgba(124 245 200 / 0.08)',
-            color: 'var(--color-signal)',
+            borderColor: 'var(--success)',
+            background: 'var(--success-soft)',
+            color: 'var(--success)',
           }}
         >
           {notice}
@@ -101,9 +103,9 @@ export default function AdminSources() {
           role="alert"
           className="mb-4 p-3 rounded-xl border text-sm"
           style={{
-            borderColor: 'var(--color-alert)',
-            background: 'rgba(255 107 107 / 0.08)',
-            color: 'var(--color-alert)',
+            borderColor: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
           }}
         >
           {error}
@@ -124,8 +126,8 @@ export default function AdminSources() {
         <div className="space-y-3">
           {sources.map((src) => (
             <Card key={src.id} className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                     {src.name}
                   </span>
@@ -155,11 +157,11 @@ export default function AdminSources() {
                   placeholder="No contact email"
                   value={emails[src.id] ?? ''}
                   onChange={(e) => setEmails((prev) => ({ ...prev, [src.id]: e.target.value }))}
-                  className="px-3 py-2 rounded-xl border text-sm min-w-[240px]"
+                  className="w-full sm:w-auto sm:min-w-[240px] min-h-[44px] px-3 py-2 rounded-xl border text-sm"
                   style={{
-                    background: 'var(--color-bg)',
-                    borderColor: 'var(--color-line)',
-                    color: 'var(--color-text)',
+                    background: 'var(--surface)',
+                    borderColor: 'var(--line)',
+                    color: 'var(--text)',
                   }}
                 />
                 <Button
@@ -169,7 +171,7 @@ export default function AdminSources() {
                   <Save size={14} />
                   {savingId === src.id ? 'Saving...' : 'Save email'}
                 </Button>
-                <Button variant="ghost" onClick={() => handleToggleActive(src)}>
+                <Button variant={src.isActive ? 'danger' : 'ghost'} onClick={() => handleToggleActive(src)}>
                   {src.isActive ? 'Deactivate' : 'Activate'}
                 </Button>
               </div>

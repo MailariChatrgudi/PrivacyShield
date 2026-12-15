@@ -8,6 +8,7 @@ export default function Stat({
   label,
   value = 0,
   color = 'var(--color-text)',
+  iconBg = 'var(--surface-2, transparent)',
   icon: Icon,
   padTwo = false,
 }) {
@@ -54,11 +55,22 @@ export default function Stat({
         >
           {label}
         </span>
-        {Icon && <Icon size={16} color={color} aria-hidden="true" />}
+        {Icon && (
+          <span
+            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+            style={{ background: iconBg }}
+          >
+            <Icon size={16} color={color} aria-hidden="true" />
+          </span>
+        )}
       </div>
       <p
-        className="text-3xl sm:text-4xl font-bold"
-        style={{ fontFamily: 'var(--font-display)', color }}
+        className="font-bold leading-none"
+        style={{
+          fontFamily: 'var(--font-display)',
+          color,
+          fontSize: 'clamp(2rem, 6vw, 2.75rem)',
+        }}
       >
         {formatted}
       </p>

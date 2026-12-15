@@ -11,30 +11,37 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const INITIAL_PEOPLE = JSON.parse(fs.readFileSync(path.join(__dirname, 'people.json'), 'utf8'));
-// Store runtime JSON in OS temp dir so `node --watch` on mock-sources never restarts on state writes
+const PEOPLE_FILE = path.join(__dirname, 'people.json');
+// Store inbox & reset tracking in OS temp dir so `node --watch` does not loop on inbox writes
 const STATE_FILE = path.join(os.tmpdir(), 'exposureguard-partner-state.json');
 
 const PARTNER_SECRET =
   process.env.PARTNER_WEBHOOK_SECRET || 'dev_partner_webhook_secret_exposureguard';
 const DEFAULT_CALLBACK_URL = 'http://localhost:5000/api/v1/webhooks/partner-decision';
 
-function clonePeople() {
-  return JSON.parse(JSON.stringify(INITIAL_PEOPLE));
+function readPeopleFile() {
+  return JSON.parse(fs.readFileSync(PEOPLE_FILE, 'utf8'));
+}
+
+function writePeopleFile(people) {
+  fs.writeFileSync(PEOPLE_FILE, JSON.stringify(people, null, 2) + '\n', 'utf8');
 }
 
 function loadState() {
   try {
     if (fs.existsSync(STATE_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-      if (Array.isArray(parsed.people) && Array.isArray(parsed.inbox)) {
-        return parsed;
+      if (Array.isArray(parsed.inbox)) {
+        return {
+          inbox: parsed.inbox,
+          removedPhones: Array.isArray(parsed.removedPhones) ? parsed.removedPhones : [],
+        };
       }
     }
   } catch {
-    // Fall back to pristine seed copy if state file is corrupt
+    // Fall back to empty state if corrupt
   }
-  return { people: clonePeople(), inbox: [] };
+  return { inbox: [], removedPhones: [] };
 }
 
 let state = loadState();
@@ -44,7 +51,7 @@ function saveState() {
 }
 
 export function getRuntimePeople() {
-  return state.people;
+  return readPeopleFile();
 }
 
 function maskPhone(raw) {
@@ -83,11 +90,18 @@ function sanitizeInboxItem(item) {
 
 function removeFromLoanLeads(rawPhone) {
   const digits = String(rawPhone || '').replace(/\D/g, '').slice(-10);
+  const people = readPeopleFile();
   let modified = false;
-  for (const person of state.people) {
+  for (const person of people) {
     if (person.phone === digits && Array.isArray(person.sites) && person.sites.includes('loan-leads')) {
       person.sites = person.sites.filter((slug) => slug !== 'loan-leads');
       modified = true;
+    }
+  }
+  if (modified) {
+    writePeopleFile(people);
+    if (!state.removedPhones.includes(digits)) {
+      state.removedPhones.push(digits);
     }
   }
   return modified;
@@ -221,16 +235,33 @@ export function createPartnerRouter() {
     });
   });
 
-  // Restore pristine mock listings and clear partner inbox
+  // Restore removed loan-leads entries into people.json and clear partner inbox
   router.post('/api/reset', (_req, res) => {
+    const people = readPeopleFile();
+    if (state.removedPhones.length > 0) {
+      let restored = false;
+      for (const person of people) {
+        if (
+          state.removedPhones.includes(person.phone) &&
+          Array.isArray(person.sites) &&
+          !person.sites.includes('loan-leads')
+        ) {
+          person.sites.push('loan-leads');
+          restored = true;
+        }
+      }
+      if (restored) {
+        writePeopleFile(people);
+      }
+    }
     state = {
-      people: clonePeople(),
       inbox: [],
+      removedPhones: [],
     };
     saveState();
     res.json({
       ok: true,
-      peopleCount: state.people.length,
+      peopleCount: people.length,
       inboxCount: 0,
     });
   });
@@ -247,76 +278,81 @@ function renderPartnerConsoleHtml() {
   <title>LoanLeadsHub · Partner Privacy Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07080C;
-      --bg-raised: #0F1219;
-      --bg-card: #141824;
-      --text: #F2F4F8;
-      --muted: #9AA3B5;
-      --line: rgba(255,255,255,0.10);
-      --signal: #7CF5C8;
-      --signal-2: #5CC8FF;
-      --warn: #FFC857;
-      --alert: #F87171;
+      --bg: #F6F8FC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F4F9;
+      --line: #E3E8F0;
+      --text: #0F172A;
+      --muted: #5B677A;
+      --primary: #2F5BFF;
+      --primary-soft: #EAF0FF;
+      --success: #027A48;
+      --success-soft: #E7F6EE;
+      --warn: #B54708;
+      --warn-soft: #FFF4E5;
+      --danger: #C92519;
+      --danger-soft: #FDECEA;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.06);
     }
     * { box-sizing: border-box; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(60% 45% at 85% 0%, rgba(92,200,255,0.08), transparent 70%),
-        radial-gradient(50% 40% at 15% 0%, rgba(124,245,200,0.06), transparent 70%),
-        var(--bg);
+      min-height: 100dvh;
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 10;
-      backdrop-filter: blur(12px);
-      background: rgba(7,8,12,0.82);
+      background: var(--surface);
       border-bottom: 1px solid var(--line);
     }
     .nav {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 16px 24px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(255,200,87,0.14);
-      border: 1px solid rgba(255,200,87,0.35);
-      color: var(--warn);
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #FFF4E5;
+      border: 1px solid #F6D09B;
+      color: #B54708;
       display: grid; place-items: center;
       font-family: 'JetBrains Mono', monospace;
-      font-weight: 600; font-size: 13px;
+      font-weight: 700; font-size: 13px;
     }
     .brand h1 {
-      margin: 0; font-family: 'Syne', sans-serif;
-      font-size: 18px; letter-spacing: -0.01em;
+      margin: 0; font-family: 'Sora', sans-serif;
+      font-size: 18px; letter-spacing: -0.01em; color: var(--text);
     }
     .sub-tag {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px; color: var(--muted);
-      letter-spacing: 0.08em; text-transform: uppercase;
+      letter-spacing: 0.06em; text-transform: uppercase;
     }
-    .actions { display: flex; align-items: center; gap: 12px; }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .bell-pill {
       position: relative;
       display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px;
       padding: 8px 14px; border-radius: 999px;
-      background: var(--bg-raised);
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      font-size: 13px; color: var(--text);
+      font-size: 13px; font-weight: 500; color: var(--text);
     }
     .badge {
       min-width: 22px; height: 22px; padding: 0 6px;
@@ -324,53 +360,57 @@ function renderPartnerConsoleHtml() {
       display: inline-grid; place-items: center;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px; font-weight: 600;
-      background: rgba(154,163,181,0.16); color: var(--muted);
+      background: #E2E8F0; color: #334155;
     }
-    .badge.unread { background: var(--signal); color: #07080C; }
+    .badge.unread { background: var(--primary); color: #FFFFFF; }
     .btn {
       border: 1px solid var(--line);
-      background: var(--bg-raised);
+      background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 8px 16px;
+      min-height: 44px;
+      padding: 9px 18px;
       font-size: 13px; font-weight: 500;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    .btn:hover { border-color: rgba(255,255,255,0.28); }
+    .btn:hover { background: var(--surface-2); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
-      background: var(--signal); color: #07080C; border-color: transparent; font-weight: 600;
+      background: var(--success); color: #FFFFFF; border-color: transparent; font-weight: 600;
     }
-    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-primary:hover { background: #02633B; }
     .btn-danger {
-      border-color: rgba(248,113,113,0.45);
-      color: var(--alert);
-      background: rgba(248,113,113,0.08);
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--surface);
+      font-weight: 600;
     }
-    main { max-width: 960px; margin: 0 auto; padding: 36px 24px 64px; }
-    .hero { margin-bottom: 28px; }
+    .btn-danger:hover { background: var(--danger-soft); }
+    main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
+    .hero { margin-bottom: 24px; }
     .eyebrow {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--signal); margin: 0 0 8px;
+      color: var(--warn); margin: 0 0 8px; font-weight: 600;
     }
     .hero h2 {
       margin: 0 0 8px;
-      font-family: 'Syne', sans-serif;
-      font-size: 30px; letter-spacing: -0.02em;
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -0.02em; color: var(--text);
     }
-    .hero p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 720px; }
     .list { display: grid; gap: 14px; }
     .card {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 20px;
-      animation: cardIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      box-shadow: var(--shadow-sm);
+      animation: cardIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     @keyframes cardIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .card-top {
@@ -379,43 +419,46 @@ function renderPartnerConsoleHtml() {
     .meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .ref-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px; color: var(--signal-2);
+      font-size: 12px; font-weight: 600; color: var(--primary);
       padding: 3px 9px; border-radius: 6px;
-      background: rgba(92,200,255,0.10);
-      border: 1px solid rgba(92,200,255,0.28);
+      background: var(--primary-soft);
+      border: 1px solid #D0DFFF;
     }
     .status-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
       padding: 3px 10px; border-radius: 999px;
-      border: 1px solid var(--line);
     }
-    .status-unread { color: var(--warn); background: rgba(255,200,87,0.12); border-color: rgba(255,200,87,0.3); }
-    .status-approved { color: var(--signal); background: rgba(124,245,200,0.12); border-color: rgba(124,245,200,0.3); }
-    .status-rejected { color: var(--alert); background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.3); }
-    .phone { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; margin: 4px 0; }
-    .time { font-size: 12px; color: var(--muted); }
+    .status-unread { color: var(--warn); background: var(--warn-soft); }
+    .status-approved { color: var(--success); background: var(--success-soft); }
+    .status-rejected { color: var(--danger); background: var(--danger-soft); }
+    .phone { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; margin: 4px 0; color: var(--text); }
+    .time { font-size: 13px; color: var(--muted); }
     .decision-box {
       margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     select {
-      background: var(--bg); color: var(--text);
+      background: var(--surface); color: var(--text);
       border: 1px solid var(--line); border-radius: 10px;
-      padding: 8px 12px; font-size: 13px; max-width: 100%;
+      min-height: 44px; padding: 8px 12px; font-size: 13px; max-width: 100%;
     }
     .empty {
-      text-align: center; padding: 56px 24px;
-      background: var(--bg-raised);
-      border: 1px dashed var(--line); border-radius: 16px;
+      text-align: center; padding: 52px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--line); border-radius: 14px;
+      box-shadow: var(--shadow-sm);
     }
     .toast {
       margin-bottom: 18px; padding: 12px 16px; border-radius: 12px;
-      background: rgba(124,245,200,0.10);
-      border: 1px solid rgba(124,245,200,0.28);
-      color: var(--signal); font-size: 13px; display: none;
+      background: var(--success-soft);
+      border: 1px solid #A7E3C6;
+      color: var(--success); font-size: 13px; font-weight: 500; display: none;
     }
     .toast.show { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      .card { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -452,7 +495,7 @@ function renderPartnerConsoleHtml() {
       </p>
     </section>
 
-    <div id="toast" class="toast" role="status"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="inboxList" class="list"></div>
   </main>
 
@@ -508,7 +551,7 @@ function renderPartnerConsoleHtml() {
         } else if (isConfirming && pendingConfirm.mode === 'approve') {
           controls =
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<span style="font-size:13px;color:var(--signal);">Delete listing & notify ExposureGuard?</span>' +
+              '<span style="font-size:13px;color:var(--success);font-weight:500;">Delete listing & notify ExposureGuard?</span>' +
               '<button class="btn btn-primary" onclick="submitDecision(\\'' + escapeHtml(item.ref) + '\\', \\'approved\\')">Confirm approve</button>' +
               '<button class="btn" onclick="cancelConfirm()">Cancel</button>' +
             '</div>';

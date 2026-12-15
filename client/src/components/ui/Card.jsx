@@ -1,13 +1,15 @@
 // components/ui/Card.jsx
-// Raised dark card with 1px hairline border matching tokens.css.
+// Surface card matching current theme scope (dark on public site, clean white on app light theme).
 
 export default function Card({ children, className = '' }) {
   return (
     <div
-      className={`p-6 rounded-2xl border ${className}`}
+      className={`p-5 sm:p-6 border ${className}`}
       style={{
-        background: 'var(--color-bg-raised)',
+        background: 'var(--surface, var(--color-bg-raised))',
         borderColor: 'var(--color-line)',
+        borderRadius: 'var(--radius-app, 16px)',
+        boxShadow: 'var(--card-shadow, none)',
       }}
     >
       {children}

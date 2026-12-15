@@ -1,5 +1,5 @@
 // components/ui/Input.jsx
-// Accessible form input with label and field-level error support.
+// Accessible form input with label, >=44px tap height, and field-level error support.
 
 export default function Input({
   id,
@@ -27,9 +27,9 @@ export default function Input({
         type={type}
         aria-invalid={Boolean(error)}
         aria-describedby={errorId}
-        className={`w-full px-4 py-2.5 rounded-xl text-sm outline-none transition-colors ${className}`}
+        className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm transition-colors ${className}`}
         style={{
-          background: 'var(--color-bg)',
+          background: 'var(--surface, var(--color-bg))',
           color: 'var(--color-text)',
           border: `1px solid ${error ? 'var(--color-alert)' : 'var(--color-line)'}`,
         }}

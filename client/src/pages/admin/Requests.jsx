@@ -88,9 +88,9 @@ export default function AdminRequests() {
           role="alert"
           className="mb-4 p-3 rounded-xl border text-sm"
           style={{
-            borderColor: 'var(--color-alert)',
-            background: 'rgba(255 107 107 / 0.08)',
-            color: 'var(--color-alert)',
+            borderColor: 'var(--danger)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
           }}
         >
           {error}
@@ -160,21 +160,22 @@ export default function AdminRequests() {
                     placeholder="Admin note (required for Not removable)"
                     value={notes[req.id] ?? ''}
                     onChange={(e) => setNotes((prev) => ({ ...prev, [req.id]: e.target.value }))}
-                    className="flex-1 px-3 py-2 rounded-xl border text-sm"
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border text-sm"
                     style={{
-                      background: 'var(--color-bg)',
-                      borderColor: 'var(--color-line)',
-                      color: 'var(--color-text)',
+                      background: 'var(--surface)',
+                      borderColor: 'var(--line)',
+                      color: 'var(--text)',
                     }}
                   />
                   <Button
+                    variant="success"
                     disabled={busyId === req.id}
                     onClick={() => handleStatus(req.id, 'removed')}
                   >
                     Mark Removed
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="danger"
                     disabled={busyId === req.id}
                     onClick={() => handleStatus(req.id, 'not_removable')}
                   >

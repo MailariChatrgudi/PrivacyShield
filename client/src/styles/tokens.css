@@ -36,6 +36,70 @@
 /* ── Base styles ────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
+  --surface: var(--color-bg-raised);
+  --surface-2: rgba(255 255 255 / 0.03);
+  --primary: var(--color-signal);
+  --primary-soft: rgba(124 245 200 / 0.12);
+  --success: var(--color-ok);
+  --success-soft: rgba(124 245 200 / 0.12);
+  --warning: var(--color-warn);
+  --warning-soft: rgba(255 200 87 / 0.12);
+  --danger: var(--color-alert);
+  --danger-soft: rgba(255 107 107 / 0.12);
+  --neutral: var(--color-muted);
+  --neutral-soft: rgba(139 148 167 / 0.14);
+  --btn-primary-fg: #07080C;
+  --card-shadow: none;
+  --backdrop-scrim: rgba(7 8 12 / 0.78);
+}
+
+/* ── 07C Light Theme Scope (authenticated app, auth, admin) ── */
+.app-light {
+  color-scheme: light;
+  --bg: #F6F8FC;
+  --surface: #FFFFFF;
+  --surface-2: #F1F4F9;
+  --line: #E3E8F0;
+  --text: #0F172A;
+  --text-muted: #5B677A;
+  --primary: #2F5BFF;
+  --primary-soft: #EAF0FF;
+  --success: #027A48;
+  --success-soft: #E7F6EE;
+  --warning: #B54708;
+  --warning-soft: #FFF4E5;
+  --danger: #C92519;
+  --danger-soft: #FDECEA;
+  --neutral: #475467;
+  --neutral-soft: #EEF1F6;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --radius-app: 14px;
+  --radius-app-lg: 20px;
+
+  /* Compatibility mappings for shared components */
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-signal: var(--primary);
+  --color-signal-2: var(--primary);
+  --color-ok: var(--success);
+  --color-warn: var(--warning);
+  --color-alert: var(--danger);
+  --btn-primary-fg: #FFFFFF;
+  --card-shadow: var(--shadow-sm);
+  --backdrop-scrim: rgba(15 23 42 / 0.45);
+
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.app-light :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 body {
